@@ -1,7 +1,7 @@
 ---
 version: 1
 created: 2026-10-07T09:25Z
-updated: 2026-12-08T20:35Z
+updated: 2026-12-08T20:39Z
 project: juice-shop-dast-automation
 type: implementation-plan-index
 language: en-GB
@@ -13,5 +13,5 @@ Every implementation plan is written to a file here before implementation starts
 
 | Plan | Item | Presented | Status | Delivered |
 |---|---|---|---|---|
-| [Development workflow v1](2026-12-08_lifecycle-p7-b2-workflow.md) | LIFECYCLE-P7-B2 | 2026-12-08 | approved by the project owner on 2026-12-08 | pending |
+| [Development workflow v1](2026-12-08_lifecycle-p7-b2-workflow.md) | LIFECYCLE-P7-B2 | 2026-12-08 | in-progress. Approved by the project owner on 2026-12-08 | in-progress |
 | [`2026-10-07_dast-m5-windows-safe-repeatability-probe.md`](2026-10-07_dast-m5-windows-safe-repeatability-probe.md) | DAST-M5 Make the repeatability probe run on Windows | 2026-10-07 | implemented | [#12](https://github.com/GBrooks1970/juice-shop-dast-automation/pull/12) (`ba76110`, 2026-10-07) |
