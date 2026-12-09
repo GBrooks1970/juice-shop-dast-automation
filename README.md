@@ -13,6 +13,54 @@ vulnerability classes the target is known to contain, and publishing the scan re
 > **Nothing in this repository reports on the security of any real system**, and no third-party system
 > is ever scanned. The scan target is hard-coded to a locally-booted container.
 
+## Development Workflow
+
+The project remains closed. DAST-M5 is complete. Follow the
+[lane design and decisions](docs/dast-lane-design.md). Keep dormant triggers
+separate from authorised work. Label all findings as evidence from the
+deliberately vulnerable training application.
+
+When starting, resuming or delegating work, answer these questions.
+
+  - **What is current?** Reconcile the [backlog](docs/backlog.md), branch, PRs,
+    checks, latest handover and [plan index](docs/implementation-plans/_index.md).
+    Ask the maintainer for missing evidence. Resolve conflicts before proceeding.
+  - **Is a plan required?** Plan substantive changes, including dependencies and
+    documentation policy. Within existing authority, read-only investigation,
+    planning, meaning-preserving typos, factual status updates and routine records
+    are exempt. Record why an exemption applies. Keep all local checks.
+  - **Who approved this version?** Use the [template](docs/templates/implementation-plan.template.md).
+    Save the design, index it, present it in full and stop for explicit owner
+    approval. Record the decision and commit the approved plan and index before
+    implementation. Keep private evidence with the maintainer.
+  - **May work continue?** Check the item, version, scope, decision and approval
+    commit each time. A worklist or passing build cannot grant approval. Stop on
+    missing, stale, withdrawn or superseded authority. Respect all recorded holds.
+    For material changes link a new version and seek fresh approval. Unattended
+    workers must report the blocker and skip dependent work.
+
+### Project checks
+
+Use the [CI workflow](.github/workflows/ci.yml) for the exact steps and pins.
+
+Use Node 24, `npm ci` and `npm run verify` for the Docker-free type and unit
+checks. For this workflow change use existing CI for the pinned disposable
+training target. Verify the scan, parsed verdict, BDD confirmations, retained
+report and labelled Pages output. The scanner exit code alone cannot establish
+the verdict. Keep the target isolated. Do not substitute an external service,
+weaken the checks or dispatch a repeatability run under routine authority.
+
+### Delivery and handover
+
+Work on a branch. Record the tested revision and every failed, blocked or skipped
+check alongside passing evidence. Open a draft PR within the agreed scope.
+The owner decides each merge separately. Verify the resulting main commit,
+CI and applicable Pages content before recording delivery. Append actual
+results and differences to the approved plan. Reconcile the index and affected
+records. For handover, cite
+[implementation logs](docs/implementation-logs/) and the plan Outcome.
+State the next permitted action and outstanding owner decisions.
+
 ## Status
 
 **Working.** The ZAP passive baseline scan, the positive-detection verdict, and four BDD
