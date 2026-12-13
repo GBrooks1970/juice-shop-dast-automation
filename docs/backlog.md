@@ -10,7 +10,7 @@
 
 # juice-shop-dast-automation — Backlog
 
-**Version:** 14 — **DAST-M5 closed; all delivery phases and maintenance complete; resting** (2026-10-07): the repeatability probe now runs on Windows (PR #12, `ba76110`). Previous v13 opened DAST-M5. Previous v12: **DAST-M4 closed; all delivery phases and maintenance complete; resting** (2026-09-10).
+**Version:** 15 — **One unauthorised candidate, DAST-C1, added from the portfolio verdict-script survey (P-15) (2026-12-13); still resting.** Previous v14: **DAST-M5 closed; all delivery phases and maintenance complete; resting** (2026-10-07): the repeatability probe now runs on Windows (PR #12, `ba76110`). Previous v13 opened DAST-M5. Previous v12: **DAST-M4 closed; all delivery phases and maintenance complete; resting** (2026-09-10).
 All delivery phases DAST-P0…P5, review items JSA-R01…R04, and maintenance items DAST-M3 and DAST-M4
 remain complete and live. DAST-M4 is closed: dev-only transitive `nanoid` was constrained to `>=3.3.18`
 via package overrides (resolving `nanoid@3.3.19`) and `vitest` was updated to `^4.1.11` (resolving
@@ -122,6 +122,8 @@ Phase 0 produced two **implementation-precision amendments** (design note §2.1)
 | LOW | 0 | No open items (DAST-M5 closed 2026-10-07) |
 | **Total outstanding** | **0** | All items resolved; R1/R2 mitigated; DAST-M1/M2 dormant |
 
+One unauthorised candidate, DAST-C1, is listed under [Candidates](#candidates-not-authorised). It is not counted as outstanding and does not change the Resting status.
+
 ## Maintenance items
 
 ### DAST-M3 — Stabilise passive-baseline crawl coverage — **MEDIUM — CLOSED 2026-09-08**
@@ -214,6 +216,31 @@ Windows with constant arguments, plain `npm` elsewhere). Only the probe changes.
 - [x] `npm run scan:repeatability` on Windows passes, or fails with a recorded, separate cause — passed on 2026-10-07 (Windows, Node 24.18.0, Docker on `E:`): exit 0 in 425 s; three fresh-container scans each reported 7 gating classes and the same class set (`repeatability-reports/summary.json` `result: PASS`);
 - [x] the `DAST repeatability probe` workflow, dispatched on the branch, passes on Linux — run [`37602040336`](https://github.com/GBrooks1970/juice-shop-dast-automation/actions/runs/37602040336) on `3d7c84d`: success in 4 min 23 s; three scans, 7 gating classes each, same set; BDD exploit confirmations 4 scenarios / 11 steps passed;
 - [x] the item is closed (log, plan Outcome, lifecycle back to Resting) in a follow-up PR after the merge — this change.
+
+## Candidates (not authorised)
+
+### DAST-C1 — Prove the verdict, scan and publish scripts fail on a missing or bad report — **candidate, not authorised**
+
+Added on 2026-12-13 from P-15 batch 2: the portfolio
+[verdict-script survey](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/portfolio-docs/PORTFOLIO_VERDICT_SCRIPT_NEGATIVE_CONTROLS_SURVEY_2026-12-12.md),
+read at `442f5a9`, routed under the owner-approved
+[batch 2 plan](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/docs/implementation-plans/2026-12-12_p15-phase1-batch2-sort-remaining-rows.md).
+Not started or authorised: it needs an implementation plan and owner approval first. Suggested
+priority: MEDIUM, because these scripts own the lane's pass or fail signal.
+
+`tests/verdict.test.ts` already proves that `evaluate()` fails an empty report and missing or
+downgraded classes. The scripts around it are not tested with bad input:
+
+- `scripts/check-findings.ts` (`scan:verdict`) exits 1 when `reports/report.json` is missing, and
+  would throw on unparseable JSON. Neither branch is tested.
+- `scripts/run-scan.mjs` exits 1 when ZAP wrote no `report.json` or `report.html`. Untested.
+- `scripts/build-pages.ts` `main()` refuses to publish when reports are missing or the verdict is
+  FAIL. `tests/build-pages.test.ts` covers only the renderers, with a passing report.
+
+Suggested: tests that run each script's entry point against a missing, an empty and an unparseable
+report and expect failure. The survey's other rows here (the repeatability probe and the
+`if-no-files-found: error` setting) were closed by owner decision as a manual probe and an action
+setting.
 
 ## Standing maintenance triggers
 
