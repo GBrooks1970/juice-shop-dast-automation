@@ -15,7 +15,8 @@ vulnerability classes the target is known to contain, and publishing the scan re
 
 ## Development Workflow
 
-The project remains closed. DAST-M5 is complete. Follow the
+The project is temporarily active under `DAST-M6` (reconciling security-boundary, dependency-audit,
+and fail-closed gate improvements; see [docs/backlog.md](docs/backlog.md)). Follow the
 [lane design and decisions](docs/dast-lane-design.md). Keep dormant triggers
 separate from authorised work. Label all findings as evidence from the
 deliberately vulnerable training application.
@@ -43,11 +44,15 @@ When starting, resuming or delegating work, answer these questions.
 
 Use the [CI workflow](.github/workflows/ci.yml) for the exact steps and pins.
 
-Use Node 24, `npm ci` and `npm run verify` for the Docker-free type and unit
-checks. For this workflow change use existing CI for the pinned disposable
-training target. Verify the scan, parsed verdict, BDD confirmations, retained
-report and labelled Pages output. The scanner exit code alone cannot establish
-the verdict. Keep the target isolated. Do not substitute an external service,
+Use Node 24, `npm ci` and `npm run verify` for the Docker-free typecheck and unit/CLI
+negative-control checks, plus `npm run bdd:dry` and `npm audit`. In CI, `ci.yml` gates pull
+requests on verification, `npm audit --audit-level=high`, the zero-host-port private-network ZAP
+passive baseline scan, parsed verdict, loopback-only BDD confirmations, and failure-retaining raw
+report upload, while publishing framed `index.html` and `zap-report.html` to GitHub Pages only on
+passing `main` pushes. Weekly dependency auditing runs via
+[`.github/workflows/dependency-audit.yml`](.github/workflows/dependency-audit.yml)
+(`--audit-level=moderate` with JSON evidence uploaded `if: always()`). The scanner exit code alone
+cannot establish the verdict. Keep the target isolated. Do not substitute an external service,
 weaken the checks or dispatch a repeatability run under routine authority.
 
 ### Delivery and handover
@@ -117,5 +122,6 @@ The expected-findings contract is valid only for these pinned images:
 
 ## Licensing
 
-This repository: see `LICENSE` (added at publication). The tools and target are used as pinned upstream
-images and are not redistributed here — OWASP Juice Shop is **MIT**, OWASP ZAP is **Apache-2.0**.
+This repository is licensed under the **MIT License** — see [LICENSE](LICENSE). The tools and
+target are used as pinned upstream images and are not redistributed here — OWASP Juice Shop is
+**MIT**, OWASP ZAP is **Apache-2.0**.

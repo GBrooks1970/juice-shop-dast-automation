@@ -1,5 +1,6 @@
-# On-demand evidence lane for backlog item DAST-M3. Each iteration creates and removes both pinned
-# containers through scripts/run-scan.mjs. It remains passive-only and has no configurable target.
+# On-demand evidence lane for DAST repeatability verification (DAST-M3 / DAST-M6). Each iteration
+# creates and removes both pinned containers through scripts/run-scan.mjs over a private Docker
+# network with zero published host ports. It remains passive-only and has no configurable target.
 name: DAST repeatability probe
 
 on:
@@ -7,6 +8,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: repeatability-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   repeatability:
@@ -23,11 +28,21 @@ jobs:
       - name: Run three independent fresh-container passive scans
         run: npm run scan:repeatability
       - name: Record repeatability evidence
+        if: ${{ always() && hashFiles('repeatability-reports/summary.json') != '' }}
         shell: bash
         run: |
-          echo '### DAST-M3 repeatability evidence' >> "$GITHUB_STEP_SUMMARY"
+          echo '### DAST repeatability evidence' >> "$GITHUB_STEP_SUMMARY"
           echo '```json' >> "$GITHUB_STEP_SUMMARY"
           cat repeatability-reports/summary.json >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload repeatability evidence
+        if: ${{ !cancelled() && hashFiles('repeatability-reports/**') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: repeatability-reports
+          path: repeatability-reports/
+          if-no-files-found: error
+          retention-days: 7
       - name: BDD exploit confirmations
+        if: success()
         run: npm run bdd

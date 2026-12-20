@@ -246,3 +246,64 @@ raised.
 
 Publishing the repository (creating the public GitHub remote) is **not** required until Phase 4 and will
 be done only on the owner's explicit go-ahead.
+
+---
+
+## 13. Current delivered state (amendment, 2026-12-20)
+
+Sections 1 to 12 above preserve the binding v0.1 design note (2026-08-06) and Phase 0 / DAST-M3
+amendments intact. This amendment records the verified delivered state after Phases 0 to 5,
+`JSA-R01`..`R04`, `DAST-M3`..`M5`, and `DAST-M6` (reconciling `AG4-01`..`AG4-09` and `DAST-C1`):
+
+- **Delivered BDD confirmation suite (§6):** All four scenarios (14 steps) are live and verified
+  against the pinned Juice Shop `20.1.1` container:
+  1. SQL-injection authentication bypass (`' OR 1=1--` yielding a session token for
+     `admin@juice-sh.op`).
+  2. Sensitive-file exposure (`/ftp/acquisitions.md` returning HTTP 200 with verified confidential
+     body text).
+  3. Poison-null-byte backup-filter bypass — confirms direct `/ftp/coupons_2013.md.bak` is
+     rejected with HTTP 403 before `/ftp/coupons_2013.md.bak%2500.md` returns HTTP 200 with
+     verified backup content (non-HTML).
+  4. Broken access control / IDOR (`/rest/basket/2` readable using the administrator token; chosen
+     in Phase 3 over reflected XSS because XSS reflected empty on Juice Shop `20.1.1`).
+  Each scenario constructs a fresh `Actor` in its own Cucumber `World` (`features/support/world.ts`)
+  and runs against a dedicated container booted by `scripts/run-bdd.mjs` (separate from the scan
+  container).
+- **Security containment and teardown (§3, §7):**
+  - `scripts/run-scan.mjs` attaches `juice-shop-dast-target` solely to the private bridge network
+    `juice-shop-dast` with **zero host ports published**. Readiness is probed inside that private
+    network via a bounded throwaway container from the already digest-pinned `ZAP_IMAGE` (`curl`).
+    `finally { teardown(); }` plus `SIGINT`/`SIGTERM` guards execute unconditionally on every
+    success, missing-report, or spawn-error path.
+  - `scripts/run-bdd.mjs` binds the BDD container strictly to loopback (`127.0.0.1:${PORT}:3000`),
+    validates `JUICE_SHOP_PORT` strictly as an integer in `1..65535`, scopes container names when a
+    non-default port is used, and enforces `SIGINT`/`SIGTERM` cleanup.
+  - `src/screenplay/target.ts` (`resolveTargetBaseUrl()`) synchronously rejects any non-`http:`,
+    non-loopback (`localhost`, `127.0.0.1`, `[::1]`), credential-bearing, query/fragment, or
+    non-root target URL, and HTTP calls enforce `AbortSignal.timeout(15_000)`.
+- **Single-source pins and fail-closed verdict gates (§3, §4, §5):**
+  - Container image versions and SHA-256 digests are declared once in `scripts/pins.mjs` and shared
+    by `scripts/docker-utils.mjs` and `src/findings/expected-classes.ts`.
+  - `src/findings/zap-report.ts` exports `parseZapReport()`, `parseZapReportJson()`, and
+    `ZapReportValidationError`, failing closed on empty/malformed JSON, missing `site` arrays,
+    missing `pluginid`/`alert`, or unrecognised `riskdesc` bands while preserving genuine
+    `Informational` alerts as non-gating.
+  - `scripts/run-repeatability-probe.ts` imports `src/findings/zap-report.ts` directly and writes
+    `repeatability-reports/summary.json` on both PASS and FAIL paths.
+- **Evidence, framing, and publishing (§1, §8, §9):**
+  - Generated `reports/`, `repeatability-reports/`, and `site/` outputs are gitignored rather than
+    committed to the repository.
+  - `scripts/build-pages.ts` injects the mandatory section 1 training-target framing banner and
+    pinned versions into **both** `site/index.html` and `site/zap-report.html` (`wrapZapHtmlReport()`).
+  - `.github/workflows/ci.yml` retains `reports/` on both pass and failure using SHA-pinned
+    `actions/upload-artifact` v7 (`DAST-M2` discharged), gates PRs on `npm audit --audit-level=high`,
+    and restricts GitHub Pages build/deploy strictly to passing `main` pushes.
+  - `.github/workflows/dependency-audit.yml` runs weekly on Mondays at 06:00 UTC (plus
+    `workflow_dispatch` and lockfile PRs) with `contents: read`, `npm audit --audit-level=moderate`,
+    and `if: always()` JSON artefact upload.
+  - `npm run verify` runs strict TypeScript checking (`tsc --noEmit` across `src/`, `tests/`,
+    `scripts/`, and `features/`) plus Vitest unit and CLI negative-control tests (no separate
+    linter is configured).
+- **Delivery status (§12):** Phases 0 to 5, `JSA-R01`..`R04`, and maintenance items
+  `DAST-M3`..`M5` are complete; `DAST-M6` (with promoted `DAST-C1`) delivers the hardening and
+  reconciliation above while keeping `DAST-M1` (image digest pins) unchanged.
