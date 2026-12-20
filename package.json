@@ -2,10 +2,11 @@
   "name": "juice-shop-dast-automation",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "DAST lane: OWASP ZAP baseline scan against a pinned, locally-booted OWASP Juice Shop (an intentionally vulnerable training target), with positive-detection assertions.",
   "engines": {
-    "node": ">=20"
+    "node": "^24.0.0"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -24,9 +25,9 @@
     "@types/node": "^24.3.0",
     "tsx": "^4.20.0",
     "typescript": "^5.9.2",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   },
   "overrides": {
-    "nanoid": "^3.3.18"
+    "semver": "^7.8.6"
   }
 }
