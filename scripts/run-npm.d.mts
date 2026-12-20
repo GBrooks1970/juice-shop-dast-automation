@@ -11,6 +11,7 @@ export function npmInvocation(
   env?: NodeJS.ProcessEnv,
   platform?: NodeJS.Platform,
   execPath?: string,
+  fileExists?: (path: string) => boolean,
 ): NpmInvocation;
 
 export function runNpm(

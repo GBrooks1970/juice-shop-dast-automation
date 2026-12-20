@@ -1,6 +1,7 @@
-// Verdict-logic tests. These run against JSON captured from the real Phase 0 probe scans, so the
-// gate's logic is fully exercised WITHOUT booting a container — fast, deterministic, and able to
-// cover failure modes (missing / unexpected class) that a real scan cannot produce on demand.
+// Verdict-logic and strict ZAP report validation tests. These run against JSON captured from the
+// real Phase 0 probe scans plus malformed negative controls, so the gate's logic is fully exercised
+// WITHOUT booting a container — fast, deterministic, and able to cover failure modes (missing /
+// unexpected class, malformed reports) that a real scan cannot produce on demand.
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -9,16 +10,24 @@ import { describe, expect, it } from 'vitest';
 
 import { evaluate, formatVerdict } from '../src/findings/verdict.js';
 import { EXPECTED_CLASSES } from '../src/findings/expected-classes.js';
-import { classKey, gatingOnly, normalise, type ZapReport } from '../src/findings/zap-report.js';
+import {
+  ZapReportValidationError,
+  classKey,
+  normalise,
+  parseZapReport,
+  parseZapReportJson,
+  type ZapReport,
+} from '../src/findings/zap-report.js';
 
 const fixtures = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
-const load = (name: string): ZapReport => JSON.parse(readFileSync(join(fixtures, name), 'utf8'));
+const loadRaw = (name: string): string => readFileSync(join(fixtures, name), 'utf8');
+const load = (name: string): ZapReport => parseZapReportJson(loadRaw(name));
 
 const run1 = load('zap-baseline-run1.json');
 const run3Fresh = load('zap-baseline-run3-fresh.json');
 
-describe('normalise', () => {
-  it('reduces a real ZAP report to distinct finding classes', () => {
+describe('parseZapReport & normalise (fail-closed validation)', () => {
+  it('parses and reduces a real ZAP report to distinct finding classes', () => {
     const classes = normalise(run1);
     expect(classes.length).toBeGreaterThan(0);
     expect(classes.every((c) => c.pluginId && c.name && c.risk)).toBe(true);
@@ -29,19 +38,58 @@ describe('normalise', () => {
     expect(csp?.risk).toBe('Medium');
   });
 
-  it('treats an unrecognised risk label as Informational so it can never silently gate', () => {
+  it('throws ZapReportValidationError on an unrecognised risk label rather than downgrading to Informational', () => {
     const odd: ZapReport = {
       site: [{ alerts: [{ pluginid: '99999', alert: 'Odd', riskdesc: 'Bogus (High)' }] }],
     };
-    expect(normalise(odd)[0]?.risk).toBe('Informational');
-    expect(gatingOnly(normalise(odd))).toHaveLength(0);
+    expect(() => parseZapReport(odd)).toThrow(ZapReportValidationError);
+    expect(() => normalise(odd)).toThrow(ZapReportValidationError);
   });
 
-  it('skips alerts lacking a plugin id or name, which cannot be asserted against', () => {
-    const partial: ZapReport = {
-      site: [{ alerts: [{ alert: 'No id', riskdesc: 'Medium (High)' }, { pluginid: '1' }] }],
+  it('throws ZapReportValidationError when an alert lacks pluginid, alert name, or riskdesc', () => {
+    const missingPlugin = {
+      site: [{ alerts: [{ alert: 'No id', riskdesc: 'Medium (High)' }] }],
     };
-    expect(normalise(partial)).toHaveLength(0);
+    const missingAlert = {
+      site: [{ alerts: [{ pluginid: '10038', riskdesc: 'Medium (High)' }] }],
+    };
+    const missingRisk = {
+      site: [{ alerts: [{ pluginid: '10038', alert: 'No risk' }] }],
+    };
+    expect(() => parseZapReport(missingPlugin)).toThrow(ZapReportValidationError);
+    expect(() => parseZapReport(missingAlert)).toThrow(ZapReportValidationError);
+    expect(() => parseZapReport(missingRisk)).toThrow(ZapReportValidationError);
+    expect(() => normalise(missingPlugin as unknown as ZapReport)).toThrow(
+      ZapReportValidationError,
+    );
+    expect(() => normalise(missingAlert as unknown as ZapReport)).toThrow(ZapReportValidationError);
+  });
+
+  it('throws ZapReportValidationError on null, primitives, arrays, missing site, or non-array alerts', () => {
+    const invalidInputs: unknown[] = [
+      null,
+      undefined,
+      'string',
+      42,
+      [],
+      {},
+      { site: 'bad' },
+      { site: null },
+      { site: [null] },
+      { site: [{ alerts: 'bad' }] },
+      { site: [{ alerts: [null] }] },
+    ];
+    for (const input of invalidInputs) {
+      expect(() => parseZapReport(input)).toThrow(ZapReportValidationError);
+      expect(() => normalise(input as ZapReport)).toThrow(ZapReportValidationError);
+    }
+  });
+
+  it('throws ZapReportValidationError on empty or unparseable JSON text', () => {
+    expect(() => parseZapReportJson('')).toThrow(ZapReportValidationError);
+    expect(() => parseZapReportJson('   ')).toThrow(ZapReportValidationError);
+    expect(() => parseZapReportJson('{not-json')).toThrow(ZapReportValidationError);
+    expect(() => parseZapReportJson('null')).toThrow(ZapReportValidationError);
   });
 });
 
@@ -84,8 +132,8 @@ describe('evaluate — failure modes', () => {
   });
 
   it('FAILS on an unexpected class — the new-class guard', () => {
-    const withExtra: ZapReport = JSON.parse(JSON.stringify(run1));
-    withExtra.site?.[0]?.alerts?.push({
+    const withExtra: ZapReport = JSON.parse(JSON.stringify(run1)) as ZapReport;
+    withExtra.site[0]?.alerts?.push({
       pluginid: '40018',
       alert: 'SQL Injection',
       riskdesc: 'High (Medium)',
@@ -125,11 +173,14 @@ describe('evaluate — failure modes', () => {
 });
 
 describe('formatVerdict', () => {
-  it('states the honest scope on a pass, naming what the scan does NOT prove', () => {
+  it('states the honest scope on a pass without overclaiming XSS coverage', () => {
     const text = formatVerdict(evaluate(run1));
     expect(text).toContain('PASS');
     expect(text).toMatch(/passive baseline does not attack/i);
     expect(text).toMatch(/BDD confirmation scenarios/i);
+    expect(text).not.toMatch(/XSS/i);
+    expect(text).toMatch(/SQL-injection login bypass/i);
+    expect(text).toMatch(/IDOR/i);
   });
 
   it('lists both missing and unexpected classes on a failure', () => {
