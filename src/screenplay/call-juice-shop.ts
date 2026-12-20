@@ -1,6 +1,8 @@
 // The Actor's one ability: make HTTP calls to the Juice Shop target and remember the last response.
 
-import { TARGET_BASE_URL } from './target.js';
+import { resolveTargetBaseUrl, TARGET_BASE_URL } from './target.js';
+
+const DEFAULT_REQUEST_TIMEOUT_MS = 15_000;
 
 export interface CapturedResponse {
   status: number;
@@ -9,7 +11,11 @@ export interface CapturedResponse {
 }
 
 export class CallJuiceShop {
-  constructor(private readonly baseUrl: string = TARGET_BASE_URL) {}
+  private readonly baseUrl: string;
+
+  constructor(baseUrl: string = TARGET_BASE_URL) {
+    this.baseUrl = resolveTargetBaseUrl(baseUrl);
+  }
 
   static at(baseUrl: string = TARGET_BASE_URL): CallJuiceShop {
     return new CallJuiceShop(baseUrl);
@@ -19,7 +25,8 @@ export class CallJuiceShop {
     path: string,
     init: RequestInit = {},
   ): Promise<CapturedResponse> {
-    const res = await fetch(`${this.baseUrl}${path}`, init);
+    const signal = init.signal ?? AbortSignal.timeout(DEFAULT_REQUEST_TIMEOUT_MS);
+    const res = await fetch(`${this.baseUrl}${path}`, { ...init, signal });
     const bodyText = await res.text();
     let json: unknown;
     try {

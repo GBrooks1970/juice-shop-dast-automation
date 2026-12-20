@@ -11,18 +11,10 @@
 // Phase 0 probe and re-review before accepting a bump (backlog trigger DAST-M1).
 
 import type { FindingClass } from './zap-report.js';
+import { PINS } from '../../scripts/pins.mjs';
 
-/** The pinned target + scanner this contract was verified against. */
-export const PINS = {
-  juiceShop: {
-    version: '20.1.1',
-    digest: 'sha256:e68144772ebaaca0ec117b38d44903af92416793230288ef7c5437fc4f26850a',
-  },
-  zap: {
-    version: '2.17.0',
-    digest: 'sha256:8d387b1a63e3425beef4846e39719f5af2a787753af2d8b6558c6257d7a577a2',
-  },
-} as const;
+/** The pinned target + scanner this contract was verified against (single source: scripts/pins.mjs). */
+export { PINS };
 
 /**
  * The security-misconfiguration and information-disclosure classes a passive baseline is expected
