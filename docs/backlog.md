@@ -10,16 +10,7 @@
 
 # juice-shop-dast-automation — Backlog
 
-**Version:** 15 — **One unauthorised candidate, DAST-C1, added from the portfolio verdict-script survey (P-15) (2026-12-13); still resting.** Previous v14: **DAST-M5 closed; all delivery phases and maintenance complete; resting** (2026-10-07): the repeatability probe now runs on Windows (PR #12, `ba76110`). Previous v13 opened DAST-M5. Previous v12: **DAST-M4 closed; all delivery phases and maintenance complete; resting** (2026-09-10).
-All delivery phases DAST-P0…P5, review items JSA-R01…R04, and maintenance items DAST-M3 and DAST-M4
-remain complete and live. DAST-M4 is closed: dev-only transitive `nanoid` was constrained to `>=3.3.18`
-via package overrides (resolving `nanoid@3.3.19`) and `vitest` was updated to `^4.1.11` (resolving
-`@vitest/mocker@4.1.11`), achieving zero vulnerabilities on `npm audit`. `npm run verify` (typecheck +
-21 unit tests) and `npm run bdd:dry` passed 100% green without runtime or architectural churn. The
-project has **0 outstanding items** and transitions to **Resting**. R1/R2 remain standing
-mitigations, while DAST-M1/M2 remain dormant conditional triggers. Previous v7 completed the Gemini
-v1 remediation by consolidating container utilities, enabling configurable port allocation,
-introducing strongly typed Screenplay memory keys, and pruning unused findings-model interfaces.
+**Version:** 16 — **Temporarily reopened (`Active`) under owner-approved `DAST-M6` (approved 2026-12-16 by Gary Brooks); `DAST-C1` promoted and `DAST-M2` triggered (2026-12-20).** Reconciles `CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T2039Z` (`AG4-01`..`AG4-09`): the pre-`DAST-M6` lockfile carried 4 active dev-only `npm audit` advisories (2 High, 2 Moderate) and `npm run verify` ran 27 unit tests (not 21 as stated in the v12–v15 header). Previous v15 added unauthorised candidate `DAST-C1` (2026-12-13). Previous v14 closed `DAST-M5` (PR #12, `ba76110`, 2026-10-07). All delivery phases `DAST-P0`..`P5`, review items `JSA-R01`..`R04`, and prior maintenance items `DAST-M3`..`M5` remain complete and live. R1/R2 remain standing controls and `DAST-M1` remains dormant.
 Binding design: [docs/dast-lane-design.md](dast-lane-design.md).
 
 > **Framing (governs every artefact in this repo):** the scan target is OWASP Juice Shop, an
@@ -113,16 +104,14 @@ Phase 0 produced two **implementation-precision amendments** (design note §2.1)
 
 ## Current lifecycle and risk summary
 
-**Lifecycle status:** Resting — delivered, published, and zero open backlog items remain.
+**Lifecycle status:** Active (temporarily reopened from Resting under owner-approved `DAST-M6` on 2026-12-16; returns to Resting on verified closure).
 
 | Priority | Open count | Current state |
 |---|---:|---|
-| HIGH | 0 | No open items |
-| MEDIUM | 0 | No open items (DAST-M4 closed 2026-09-10) |
+| HIGH | 1 | `DAST-M6` — security boundary, dependency audit (`AG4-01`..`AG4-09`), CI audit + weekly workflow (`D6`), triggered `DAST-M2` |
+| MEDIUM | 1 | `DAST-C1` — promoted under `DAST-M6`: fail-closed CLI negative controls across `check-findings.ts`, `build-pages.ts`, and `run-scan.mjs` |
 | LOW | 0 | No open items (DAST-M5 closed 2026-10-07) |
-| **Total outstanding** | **0** | All items resolved; R1/R2 mitigated; DAST-M1/M2 dormant |
-
-One unauthorised candidate, DAST-C1, is listed under [Candidates](#candidates-not-authorised). It is not counted as outstanding and does not change the Resting status.
+| **Total outstanding** | **2** | `DAST-M6` (HIGH) and promoted `DAST-C1` (MEDIUM); `DAST-M2` triggered and folded into `DAST-M6`; R1/R2 active; `DAST-M1` dormant |
 
 ## Maintenance items
 
@@ -217,30 +206,41 @@ Windows with constant arguments, plain `npm` elsewhere). Only the probe changes.
 - [x] the `DAST repeatability probe` workflow, dispatched on the branch, passes on Linux — run [`37602040336`](https://github.com/GBrooks1970/juice-shop-dast-automation/actions/runs/37602040336) on `3d7c84d`: success in 4 min 23 s; three scans, 7 gating classes each, same set; BDD exploit confirmations 4 scenarios / 11 steps passed;
 - [x] the item is closed (log, plan Outcome, lifecycle back to Resting) in a follow-up PR after the merge — this change.
 
-## Candidates (not authorised)
+### DAST-M6 — Security boundary, dependency audit, fail-closed gates and reconciliation — **HIGH — OPEN**
 
-### DAST-C1 — Prove the verdict, scan and publish scripts fail on a missing or bad report — **candidate, not authorised**
+**Owner approval:** Approved by Gary Brooks on 2026-12-16 (`DAST-M6` plan v1, `M6-D1 (a)`, `M6-D2 (a)`, `M6-D3 (a)`, `A6`). Merge authority: owner.
+**Plan:** [`docs/implementation-plans/2026-12-15_dast-m6-security-boundary-audit-and-gates.md`](implementation-plans/2026-12-15_dast-m6-security-boundary-audit-and-gates.md).
+
+Consolidated Tranche 1 maintenance item addressing all nine findings (`AG4-01`..`AG4-09`) from `.review/CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T2039Z/`, delivering promoted candidate `DAST-C1`, discharging activated trigger `DAST-M2` (upgrading `actions/upload-artifact` to SHA-pinned v7), and adding the portfolio-wide weekly `.github/workflows/dependency-audit.yml` (`D6`).
+
+**Acceptance criteria:**
+
+- [ ] `npm audit` exits `0` (`found 0 vulnerabilities`); PR `.github/workflows/ci.yml` (`--audit-level=high`) and weekly `.github/workflows/dependency-audit.yml` (`--audit-level=moderate` + `if: always()` JSON artefact upload) pass green.
+- [ ] `scripts/run-scan.mjs` publishes zero host ports and probes Juice Shop readiness solely inside the private Docker network using already-pinned `ZAP_IMAGE`; `scripts/run-bdd.mjs` binds `127.0.0.1:${PORT}:3000`; `resolveTargetBaseUrl()` rejects non-loopback or non-`http:` URLs; `run-scan.mjs` executes `finally { teardown(); }` on every error path plus `SIGINT`/`SIGTERM`.
+- [ ] `src/findings/zap-report.ts` fails closed (`ZapReportValidationError`) on malformed JSON, non-array `site`, missing `pluginid`/`alert`, and unrecognised `riskdesc` bands while keeping genuine `Informational` findings non-gating; `DAST-C1` CLI negative controls pass in unit and subprocess tests.
+- [ ] `site/zap-report.html` and `site/index.html` both carry the mandatory section 1 training-target framing banner and pinned versions; CI retains raw ZAP and repeatability reports on failure using SHA-pinned `actions/upload-artifact` v7 (`DAST-M2` discharged).
+- [ ] BDD Scenario 3 verifies both HTTP `403` pre-bypass rejection of `/ftp/coupons_2013.md.bak` and HTTP `200` with verified backup content on `%2500.md`; `verdict.ts` removes the inaccurate XSS claim; `theInjectionYieldedSessionFor(email)` is parameterised.
+- [ ] `tsconfig.json` includes `scripts/**/*.ts` and `features/**/*.ts`; container digests have one source of truth (`scripts/pins.mjs`); `scripts/run-repeatability-probe.ts` shares `src/findings/zap-report.ts`; Windows `DEP0190` warning is eliminated; `docs/dast-lane-design.md`, `README.md`, `cucumber.mjs`, and `docs/backlog.md` are reconciled.
+- [ ] PR CI (`ci.yml` + `dependency-audit.yml`) and owner-authorised one-time branch dispatch of `dast-repeatability.yml` pass green; owner merges PR and post-merge `main` CI + live Pages (`/`, `/zap-report.html`) return HTTP 200 with framing before closure to `Resting`.
+
+### DAST-C1 — Prove the verdict, scan and publish scripts fail on a missing or bad report — **MEDIUM — OPEN (promoted under DAST-M6)**
 
 Added on 2026-12-13 from P-15 batch 2: the portfolio
 [verdict-script survey](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/portfolio-docs/PORTFOLIO_VERDICT_SCRIPT_NEGATIVE_CONTROLS_SURVEY_2026-12-12.md),
 read at `442f5a9`, routed under the owner-approved
 [batch 2 plan](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/docs/implementation-plans/2026-12-12_p15-phase1-batch2-sort-remaining-rows.md).
-Not started or authorised: it needs an implementation plan and owner approval first. Suggested
-priority: MEDIUM, because these scripts own the lane's pass or fail signal.
+Promoted and authorised under `DAST-M6` plan v1 on 2026-12-16 by Gary Brooks.
 
 `tests/verdict.test.ts` already proves that `evaluate()` fails an empty report and missing or
-downgraded classes. The scripts around it are not tested with bad input:
+downgraded classes. This item closes the untested CLI failure paths around it:
 
-- `scripts/check-findings.ts` (`scan:verdict`) exits 1 when `reports/report.json` is missing, and
-  would throw on unparseable JSON. Neither branch is tested.
-- `scripts/run-scan.mjs` exits 1 when ZAP wrote no `report.json` or `report.html`. Untested.
-- `scripts/build-pages.ts` `main()` refuses to publish when reports are missing or the verdict is
-  FAIL. `tests/build-pages.test.ts` covers only the renderers, with a passing report.
+- [ ] `scripts/check-findings.ts` (`runCheckFindings()`) tested in-process and by subprocess against missing, 0-byte, unparseable, schema-invalid, and failing-verdict reports (exit `1` + stderr diagnostic).
+- [ ] `scripts/run-scan.mjs` (`runScan()`) tested with mocked runner/fs against missing `report.json`, missing `report.html`, empty report file, and spawn error (`zap.error`), proving exit `1` AND unconditional `finally { teardown(); }`.
+- [ ] `scripts/build-pages.ts` (`runBuildPages()`) tested in-process and by subprocess against missing `report.json`, missing `report.html`, empty/invalid JSON, empty HTML, and failing verdict (exit `1` and zero files written to `site/`).
 
-Suggested: tests that run each script's entry point against a missing, an empty and an unparseable
-report and expect failure. The survey's other rows here (the repeatability probe and the
-`if-no-files-found: error` setting) were closed by owner decision as a manual probe and an action
-setting.
+## Candidates (not authorised)
+
+None (`DAST-C1` promoted to open maintenance under `DAST-M6` on 2026-12-16).
 
 ## Standing maintenance triggers
 
@@ -257,9 +257,7 @@ open, scored item only when its condition fires.
   Deferred deliberately: `upload-artifact` is at v7.x, so this is a multi-major jump whose release
   notes must be reviewed (v4 introduced immutable artifacts) rather than a routine pin bump.
   **Trigger:** the annotation becoming an error, or any other workflow change touching this step.
-  **Status: dormant** — baseline `main` run `32266005705` (2026-08-19) completed successfully and
-  emitted the recorded warning; as at this reconciliation, no later repository change had touched
-  this workflow step. Mirrors the same trigger-gated treatment as parabank's PBR-02.
+  **Status: triggered (active under DAST-M6, 2026-12-16)** — `DAST-M6` modifies the `ci.yml` raw-report upload step for failure-artefact retention (`AG4-05`), firing the trigger condition. Discharged in `DAST-M6` by upgrading `actions/upload-artifact` to SHA-pinned v7 (`cf430e030ddbb5b0abf93d22962f4752f3646cd9`). Mirrors the same trigger-gated treatment as parabank's PBR-02.
 
 ## Standing controls and mitigations
 

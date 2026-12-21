@@ -73,8 +73,9 @@ export function formatVerdict(verdict: Verdict): string {
   );
   lines.push(
     '  Scope: this asserts detection of security-misconfiguration and information-disclosure ' +
-      'classes. A passive baseline does not attack, so injection classes (SQLi/XSS) are proven ' +
-      'by the BDD confirmation scenarios, not by this scan.',
+      'classes. A passive baseline does not attack; active exploitation (SQL-injection login ' +
+      'bypass, sensitive-file exposure, poison-null-byte filter bypass, and broken access ' +
+      'control / IDOR) is proven by the BDD confirmation scenarios, not by this scan.',
   );
   return lines.join('\n');
 }

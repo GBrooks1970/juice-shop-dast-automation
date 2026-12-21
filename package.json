@@ -2,10 +2,11 @@
   "name": "juice-shop-dast-automation",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "DAST lane: OWASP ZAP baseline scan against a pinned, locally-booted OWASP Juice Shop (an intentionally vulnerable training target), with positive-detection assertions.",
   "engines": {
-    "node": ">=20"
+    "node": "^24.0.0"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -13,7 +14,7 @@
     "verify": "npm run typecheck && npm run test:unit",
     "scan": "node scripts/run-scan.mjs",
     "scan:verdict": "tsx scripts/check-findings.ts",
-    "scan:repeatability": "node scripts/run-repeatability-probe.mjs",
+    "scan:repeatability": "tsx scripts/run-repeatability-probe.ts",
     "dast": "npm run scan && npm run scan:verdict",
     "bdd": "node scripts/run-bdd.mjs",
     "bdd:dry": "node --import tsx/esm node_modules/@cucumber/cucumber/bin/cucumber.js --dry-run",
@@ -24,9 +25,9 @@
     "@types/node": "^24.3.0",
     "tsx": "^4.20.0",
     "typescript": "^5.9.2",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   },
   "overrides": {
-    "nanoid": "^3.3.18"
+    "semver": "^7.8.6"
   }
 }

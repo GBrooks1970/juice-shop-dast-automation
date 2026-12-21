@@ -1,0 +1,58 @@
+name: Dependency audit
+
+# Weekly scheduled npm dependency audit (backlog DAST-M6 / portfolio D6). Audit only: uses the
+# locked package-lock.json and fails on Moderate or higher advisories while always uploading the
+# raw audit-report.json artefact for triage. Holds strictly read-only permissions and has no Pages
+# job or deployment authority.
+
+on:
+  schedule:
+    - cron: '0 6 * * 1' # Mondays 06:00 UTC
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/dependency-audit.yml
+      - package.json
+      - package-lock.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-audit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: npm audit (moderate+)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Run npm audit (moderate+) and capture JSON report
+        shell: bash
+        run: |
+          npm audit --json > audit-report.json || true
+          npm audit --audit-level=moderate
+
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dependency-audit-report
+          path: audit-report.json
+          if-no-files-found: error
+          retention-days: 7
