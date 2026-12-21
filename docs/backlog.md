@@ -10,7 +10,7 @@
 
 # juice-shop-dast-automation — Backlog
 
-**Version:** 16 — **Temporarily reopened (`Active`) under owner-approved `DAST-M6` (approved 2026-12-16 by Gary Brooks); `DAST-C1` promoted and `DAST-M2` triggered (2026-12-20).** Reconciles `CODE_REVIEW_Antigravity_Gemini_4_v1_20261213T2039Z` (`AG4-01`..`AG4-09`): the pre-`DAST-M6` lockfile carried 4 active dev-only `npm audit` advisories (2 High, 2 Moderate) and `npm run verify` ran 27 unit tests (not 21 as stated in the v12–v15 header). Previous v15 added unauthorised candidate `DAST-C1` (2026-12-13). Previous v14 closed `DAST-M5` (PR #12, `ba76110`, 2026-10-07). All delivery phases `DAST-P0`..`P5`, review items `JSA-R01`..`R04`, and prior maintenance items `DAST-M3`..`M5` remain complete and live. R1/R2 remain standing controls and `DAST-M1` remains dormant.
+**Version:** 17 — **Lifecycle returned to `Resting` (zero open work; `DAST-M6` and `DAST-C1` closed 2026-12-21 in [PR #18](https://github.com/GBrooks1970/juice-shop-dast-automation/pull/18), `ea2e85a`, `DAST-M2` discharged).** `npm run verify` runs `79` unit tests (up from `27`), `npm audit` reports `0` vulnerabilities, pre-merge authorised `DAST repeatability probe` run [`50673377795`](https://github.com/GBrooks1970/juice-shop-dast-automation/actions/runs/50673377795) passed `3/3`, exact-merge `main` CI + Pages run [`50840765196`](https://github.com/GBrooks1970/juice-shop-dast-automation/actions/runs/50840765196) passed, and live Pages (`/` and `/zap-report.html`) return HTTP `200` with mandatory training-target framing. Previous v16 reopened the project under `DAST-M6` (2026-12-20). Previous v15 added unauthorised candidate `DAST-C1` (2026-12-13). Previous v14 closed `DAST-M5` (PR #12, `ba76110`, 2026-10-07). All delivery phases `DAST-P0`..`P5`, review items `JSA-R01`..`R04`, and maintenance items `DAST-M3`..`M6` are complete and live. R1/R2 remain standing controls and `DAST-M1` remains dormant.
 Binding design: [docs/dast-lane-design.md](dast-lane-design.md).
 
 > **Framing (governs every artefact in this repo):** the scan target is OWASP Juice Shop, an
@@ -206,7 +206,9 @@ Windows with constant arguments, plain `npm` elsewhere). Only the probe changes.
 - [x] the `DAST repeatability probe` workflow, dispatched on the branch, passes on Linux — run [`37602040336`](https://github.com/GBrooks1970/juice-shop-dast-automation/actions/runs/37602040336) on `3d7c84d`: success in 4 min 23 s; three scans, 7 gating classes each, same set; BDD exploit confirmations 4 scenarios / 11 steps passed;
 - [x] the item is closed (log, plan Outcome, lifecycle back to Resting) in a follow-up PR after the merge — this change.
 
-### DAST-M6 — Security boundary, dependency audit, fail-closed gates and reconciliation — **HIGH — OPEN**
+### DAST-M6 — Security boundary, dependency audit, fail-closed gates and reconciliation — **HIGH — CLOSED 2026-12-21**
+
+**Resolution.** Merged in [PR #18](https://github.com/GBrooks1970/juice-shop-dast-automation/pull/18) at `ea2e85a0ee983feab517237a242ec4b5fb61598a` (`ea2e85a`). Pre-merge authorised `DAST repeatability probe` run [`50673377795`](https://github.com/GBrooks1970/juice-shop-dast-automation/actions/runs/50673377795) passed `3/3`; exact-merge `main` CI + Pages run [`50840765196`](https://github.com/GBrooks1970/juice-shop-dast-automation/actions/runs/50840765196) passed; live Pages (`/` and `/zap-report.html`) return HTTP `200` with mandatory training-target framing. `npm run verify` runs `79` unit tests with `0` `npm audit` vulnerabilities. Log: [`2026-12-20_dast-m6-security-boundary-audit-and-gates.md`](implementation-logs/2026-12-20_dast-m6-security-boundary-audit-and-gates.md). Lifecycle returned to `Resting`.
 
 **Owner approval:** Approved by Gary Brooks on 2026-12-16 (`DAST-M6` plan v1, `M6-D1 (a)`, `M6-D2 (a)`, `M6-D3 (a)`, `A6`). Merge authority: owner.
 **Plan:** [`docs/implementation-plans/2026-12-15_dast-m6-security-boundary-audit-and-gates.md`](implementation-plans/2026-12-15_dast-m6-security-boundary-audit-and-gates.md).
@@ -215,32 +217,32 @@ Consolidated Tranche 1 maintenance item addressing all nine findings (`AG4-01`..
 
 **Acceptance criteria:**
 
-- [ ] `npm audit` exits `0` (`found 0 vulnerabilities`); PR `.github/workflows/ci.yml` (`--audit-level=high`) and weekly `.github/workflows/dependency-audit.yml` (`--audit-level=moderate` + `if: always()` JSON artefact upload) pass green.
-- [ ] `scripts/run-scan.mjs` publishes zero host ports and probes Juice Shop readiness solely inside the private Docker network using already-pinned `ZAP_IMAGE`; `scripts/run-bdd.mjs` binds `127.0.0.1:${PORT}:3000`; `resolveTargetBaseUrl()` rejects non-loopback or non-`http:` URLs; `run-scan.mjs` executes `finally { teardown(); }` on every error path plus `SIGINT`/`SIGTERM`.
-- [ ] `src/findings/zap-report.ts` fails closed (`ZapReportValidationError`) on malformed JSON, non-array `site`, missing `pluginid`/`alert`, and unrecognised `riskdesc` bands while keeping genuine `Informational` findings non-gating; `DAST-C1` CLI negative controls pass in unit and subprocess tests.
-- [ ] `site/zap-report.html` and `site/index.html` both carry the mandatory section 1 training-target framing banner and pinned versions; CI retains raw ZAP and repeatability reports on failure using SHA-pinned `actions/upload-artifact` v7 (`DAST-M2` discharged).
-- [ ] BDD Scenario 3 verifies both HTTP `403` pre-bypass rejection of `/ftp/coupons_2013.md.bak` and HTTP `200` with verified backup content on `%2500.md`; `verdict.ts` removes the inaccurate XSS claim; `theInjectionYieldedSessionFor(email)` is parameterised.
-- [ ] `tsconfig.json` includes `scripts/**/*.ts` and `features/**/*.ts`; container digests have one source of truth (`scripts/pins.mjs`); `scripts/run-repeatability-probe.ts` shares `src/findings/zap-report.ts`; Windows `DEP0190` warning is eliminated; `docs/dast-lane-design.md`, `README.md`, `cucumber.mjs`, and `docs/backlog.md` are reconciled.
-- [ ] PR CI (`ci.yml` + `dependency-audit.yml`) and owner-authorised one-time branch dispatch of `dast-repeatability.yml` pass green; owner merges PR and post-merge `main` CI + live Pages (`/`, `/zap-report.html`) return HTTP 200 with framing before closure to `Resting`.
+- [x] `npm audit` exits `0` (`found 0 vulnerabilities`); PR `.github/workflows/ci.yml` (`--audit-level=high`) and weekly `.github/workflows/dependency-audit.yml` (`--audit-level=moderate` + `if: always()` JSON artefact upload) pass green.
+- [x] `scripts/run-scan.mjs` publishes zero host ports and probes Juice Shop readiness solely inside the private Docker network using already-pinned `ZAP_IMAGE`; `scripts/run-bdd.mjs` binds `127.0.0.1:${PORT}:3000`; `resolveTargetBaseUrl()` rejects non-loopback or non-`http:` URLs; `run-scan.mjs` executes `finally { teardown(); }` on every error path plus `SIGINT`/`SIGTERM`.
+- [x] `src/findings/zap-report.ts` fails closed (`ZapReportValidationError`) on malformed JSON, non-array `site`, missing `pluginid`/`alert`, and unrecognised `riskdesc` bands while keeping genuine `Informational` findings non-gating; `DAST-C1` CLI negative controls pass in unit and subprocess tests.
+- [x] `site/zap-report.html` and `site/index.html` both carry the mandatory section 1 training-target framing banner and pinned versions; CI retains raw ZAP and repeatability reports on failure using SHA-pinned `actions/upload-artifact` v7 (`DAST-M2` discharged).
+- [x] BDD Scenario 3 verifies both HTTP `403` pre-bypass rejection of `/ftp/coupons_2013.md.bak` and HTTP `200` with verified backup content on `%2500.md`; `verdict.ts` removes the inaccurate XSS claim; `theInjectionYieldedSessionFor(email)` is parameterised.
+- [x] `tsconfig.json` includes `scripts/**/*.ts` and `features/**/*.ts`; container digests have one source of truth (`scripts/pins.mjs`); `scripts/run-repeatability-probe.ts` shares `src/findings/zap-report.ts`; Windows `DEP0190` warning is eliminated; `docs/dast-lane-design.md`, `README.md`, `cucumber.mjs`, and `docs/backlog.md` are reconciled.
+- [x] PR CI (`ci.yml` + `dependency-audit.yml`) and owner-authorised one-time branch dispatch of `dast-repeatability.yml` pass green; owner merged PR #18 (`ea2e85a`) and post-merge `main` CI (`50840765196`) + live Pages (`/`, `/zap-report.html`) return HTTP 200 with framing; closed back to `Resting`.
 
-### DAST-C1 — Prove the verdict, scan and publish scripts fail on a missing or bad report — **MEDIUM — OPEN (promoted under DAST-M6)**
+### DAST-C1 — Prove the verdict, scan and publish scripts fail on a missing or bad report — **MEDIUM — CLOSED 2026-12-21 (delivered under DAST-M6)**
 
 Added on 2026-12-13 from P-15 batch 2: the portfolio
 [verdict-script survey](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/portfolio-docs/PORTFOLIO_VERDICT_SCRIPT_NEGATIVE_CONTROLS_SURVEY_2026-12-12.md),
 read at `442f5a9`, routed under the owner-approved
 [batch 2 plan](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/docs/implementation-plans/2026-12-12_p15-phase1-batch2-sort-remaining-rows.md).
-Promoted and authorised under `DAST-M6` plan v1 on 2026-12-16 by Gary Brooks.
+Promoted and authorised under `DAST-M6` plan v1 on 2026-12-16 by Gary Brooks; merged in [PR #18](https://github.com/GBrooks1970/juice-shop-dast-automation/pull/18) (`ea2e85a`, 2026-12-21).
 
 `tests/verdict.test.ts` already proves that `evaluate()` fails an empty report and missing or
 downgraded classes. This item closes the untested CLI failure paths around it:
 
-- [ ] `scripts/check-findings.ts` (`runCheckFindings()`) tested in-process and by subprocess against missing, 0-byte, unparseable, schema-invalid, and failing-verdict reports (exit `1` + stderr diagnostic).
-- [ ] `scripts/run-scan.mjs` (`runScan()`) tested with mocked runner/fs against missing `report.json`, missing `report.html`, empty report file, and spawn error (`zap.error`), proving exit `1` AND unconditional `finally { teardown(); }`.
-- [ ] `scripts/build-pages.ts` (`runBuildPages()`) tested in-process and by subprocess against missing `report.json`, missing `report.html`, empty/invalid JSON, empty HTML, and failing verdict (exit `1` and zero files written to `site/`).
+- [x] `scripts/check-findings.ts` (`runCheckFindings()`) tested in-process and by subprocess against missing, 0-byte, unparseable, schema-invalid, and failing-verdict reports (exit `1` + stderr diagnostic).
+- [x] `scripts/run-scan.mjs` (`runScan()`) tested with mocked runner/fs against missing `report.json`, missing `report.html`, empty report file, and spawn error (`zap.error`), proving exit `1` AND unconditional `finally { teardown(); }`.
+- [x] `scripts/build-pages.ts` (`runBuildPages()`) tested in-process and by subprocess against missing `report.json`, missing `report.html`, empty/invalid JSON, empty HTML, and failing verdict (exit `1` and zero files written to `site/`).
 
 ## Candidates (not authorised)
 
-None (`DAST-C1` promoted to open maintenance under `DAST-M6` on 2026-12-16).
+None (`DAST-C1` promoted and closed under `DAST-M6` on 2026-12-21).
 
 ## Standing maintenance triggers
 
@@ -257,7 +259,7 @@ open, scored item only when its condition fires.
   Deferred deliberately: `upload-artifact` is at v7.x, so this is a multi-major jump whose release
   notes must be reviewed (v4 introduced immutable artifacts) rather than a routine pin bump.
   **Trigger:** the annotation becoming an error, or any other workflow change touching this step.
-  **Status: triggered (active under DAST-M6, 2026-12-16)** — `DAST-M6` modifies the `ci.yml` raw-report upload step for failure-artefact retention (`AG4-05`), firing the trigger condition. Discharged in `DAST-M6` by upgrading `actions/upload-artifact` to SHA-pinned v7 (`cf430e030ddbb5b0abf93d22962f4752f3646cd9`). Mirrors the same trigger-gated treatment as parabank's PBR-02.
+  **Status: discharged (2026-12-21, PR #18)** — `DAST-M6` modified the `ci.yml` raw-report upload step for failure-artefact retention (`AG4-05`) and upgraded `actions/upload-artifact` to SHA-pinned v7 (`cf430e030ddbb5b0abf93d22962f4752f3646cd9`), merged at `ea2e85a` (`main` CI run `50840765196` green). Mirrors the same trigger-gated treatment as parabank's PBR-02.
 
 ## Standing controls and mitigations
 

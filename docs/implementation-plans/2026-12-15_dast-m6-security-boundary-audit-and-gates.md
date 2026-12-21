@@ -1,15 +1,18 @@
 ---
 version: 1
 created: 2026-12-15T20:22Z
-updated: 2026-12-20T19:53Z
+updated: 2026-12-21T16:33Z
 project: juice-shop-dast-automation
 type: implementation-plan
 item: DAST-M6
-status: in-progress
+status: implemented
 approved: "2026-12-16"
 approved-by: Gary Brooks
 merge-authority: owner
-delivered: in-progress
+delivered: "2026-12-21"
+delivered-by: Antigravity under Gary Brooks authority
+pull-request: https://github.com/GBrooks1970/juice-shop-dast-automation/pull/18
+merge-commit: ea2e85a0ee983feab517237a242ec4b5fb61598a
 language: en-GB
 ---
 
@@ -272,4 +275,11 @@ All checks below ran strictly read-only on 2026-12-15 on Windows (Node `v24.18.0
 
 ## Outcome
 
-Pending delivery. To be appended after verified implementation, owner merge, exact-merge `main` CI verification, and live GitHub Pages checks.
+Delivered and verified on 2026-12-21:
+
+  - **Merged PR:** [PR #18](https://github.com/GBrooks1970/juice-shop-dast-automation/pull/18) merged to `main` by owner Gary Brooks at `ea2e85a0ee983feab517237a242ec4b5fb61598a` (`ea2e85a`).
+  - **Pre-merge authorised repeatability proof (`M6-D2 (a)`):** Dispatched `DAST repeatability probe` run [`50673377795`](https://github.com/GBrooks1970/juice-shop-dast-automation/actions/runs/50673377795) passed (`3/3` fresh-container scans identical + `4` BDD exploit confirmations).
+  - **Exact-merge `main` CI and Pages:** Run [`50840765196`](https://github.com/GBrooks1970/juice-shop-dast-automation/actions/runs/50840765196) passed (`ci` + GitHub Pages deploy `success`).
+  - **Live GitHub Pages verification:** `https://gbrooks1970.github.io/juice-shop-dast-automation/` returned HTTP `200`, and `/zap-report.html` returned HTTP `200` with the mandatory training-target framing banner injected.
+  - **Verification counts:** `79` unit tests (including `DAST-C1` CLI negative controls) + `4` BDD exploit-confirmation scenarios; `0` `npm audit` vulnerabilities; `DAST-M2` discharged (`actions/upload-artifact` upgraded to SHA-pinned v7); weekly `.github/workflows/dependency-audit.yml` active; project transitions back to `Resting` (`docs/backlog.md` v17).
+  - **Delivery records:** [`docs/implementation-logs/2026-12-20_dast-m6-security-boundary-audit-and-gates.md`](../implementation-logs/2026-12-20_dast-m6-security-boundary-audit-and-gates.md) and paired portfolio handover `v6` in `test-automation-portfolio/session-notes/`.
